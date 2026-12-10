@@ -10,8 +10,9 @@ interface Estado {
   horaServidor: string;
   llegadaHoy: string | null;
   ultimaLlegada: string | null;
+  esPrueba?: boolean;
 }
-interface Recibo { requestId: string; horaOficial: string }
+interface Recibo { requestId: string; horaOficial: string; distanciaM?: number }
 interface Intento { requestId: string }
 type Aviso = { tipo: "ok" | "err" | "warn" | "info"; texto: string } | null;
 
@@ -108,7 +109,7 @@ export default function MiAsistencia() {
       });
       sessionStorage.removeItem(CLAVE_PENDIENTE);
       setReintento(null);
-      setAviso({ tipo: "ok", texto: MSG.marcaOk(r.horaOficial) });
+      setAviso({ tipo: "ok", texto: r.distanciaM !== undefined ? MSG.marcaPruebaOk(r.horaOficial, r.distanciaM) : MSG.marcaOk(r.horaOficial) });
       await cargar();
       setFase("listo");
     } catch (err) {
@@ -150,6 +151,11 @@ export default function MiAsistencia() {
 
   return (
     <div className="pila estrecho" style={{ margin: "0 auto" }}>
+      {estado.esPrueba && (
+        <p className="aviso info" role="status">
+          <b>Cuenta de prueba.</b> Puedes marcar las veces que quieras para ver desde dónde acepta el radio de 55 m. Cada intento te dice a cuántos metros estás.
+        </p>
+      )}
       <section className="tarjeta saludo">
         <p className="etiqueta" style={{ margin: 0 }}>Hola,</p>
         <h1>{estado.nombre}</h1>

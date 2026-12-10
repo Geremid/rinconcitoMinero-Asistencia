@@ -37,5 +37,16 @@ export async function POST(req: NextRequest) {
   });
   if (rpcError) return errorRpc(rpcError);
   const fila = Array.isArray(data) ? data[0] : data;
-  return ok({ requestId: fila.request_id, horaOficial: new Date(fila.marked_at).toISOString() });
+  let distanciaM: number | undefined;
+  if (actor.esPrueba) {
+    // Solo la cuenta de prueba ve a qué distancia la aceptó el radio.
+    const { data: recibo } = await supabaseService()
+      .from("receipts")
+      .select("distance_m")
+      .eq("staff_id", actor.id)
+      .eq("request_id", fila.request_id)
+      .maybeSingle();
+    distanciaM = recibo?.distance_m ?? undefined;
+  }
+  return ok({ requestId: fila.request_id, horaOficial: new Date(fila.marked_at).toISOString(), distanciaM });
 }

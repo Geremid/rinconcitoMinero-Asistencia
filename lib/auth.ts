@@ -13,6 +13,8 @@ export interface Actor {
   active: boolean;
   /** false si la cuenta se abrió después en otro dispositivo. */
   dispositivoVigente: boolean;
+  /** Cuenta de prueba: puede marcar varias veces al día (para medir el radio). */
+  esPrueba: boolean;
 }
 
 /** Valida la sesión con Auth getUser() (no confía en la cookie) y carga el perfil. */
@@ -22,7 +24,7 @@ export async function obtenerActor(): Promise<Actor | null> {
   if (error || !data.user) return null;
   const { data: perfil } = await supabaseService()
     .from("staff")
-    .select("id,username,display_name,role,active,active_device_id")
+    .select("id,username,display_name,role,active,active_device_id,is_test")
     .eq("id", data.user.id)
     .maybeSingle();
   if (!perfil) return null;
@@ -34,6 +36,7 @@ export async function obtenerActor(): Promise<Actor | null> {
     displayName: perfil.display_name,
     role: perfil.role,
     active: perfil.active,
+    esPrueba: perfil.is_test === true,
   };
 }
 

@@ -26,8 +26,10 @@ export async function GET() {
   return ok({
     nombre: actor.displayName,
     usuario: actor.username,
+    esPrueba: actor.esPrueba,
     horaServidor: ahora.toISOString(),
-    llegadaHoy: deHoy.data?.marked_at ?? null,
+    // La cuenta de prueba nunca queda bloqueada por la llegada del día.
+    llegadaHoy: actor.esPrueba ? null : (deHoy.data?.marked_at ?? null),
     ultimaLlegada: ultima.data?.marked_at ?? null,
   });
 }
