@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ErrorApi } from "@/components/api";
-import { MSG } from "@/lib/domain/mensajes";
+import { MSG, RADIO_M } from "@/lib/domain/mensajes";
 import { mensajeAlAzar } from "@/lib/domain/motivacion";
 import { fechaLima, horaLima } from "@/lib/domain/time";
 
@@ -153,7 +153,7 @@ export default function MiAsistencia() {
     <div className="pila estrecho" style={{ margin: "0 auto" }}>
       {estado.esPrueba && (
         <p className="aviso info" role="status">
-          <b>Cuenta de prueba.</b> Puedes marcar las veces que quieras para ver desde dónde acepta el radio de 55 m. Cada intento te dice a cuántos metros estás.
+          <b>Cuenta de prueba.</b> Puedes marcar las veces que quieras para ver desde dónde acepta el radio de {RADIO_M} m. Cada intento te dice a cuántos metros estás.
         </p>
       )}
       <section className="tarjeta saludo">
@@ -196,7 +196,7 @@ export default function MiAsistencia() {
         </div>
       )}
       <p className="etiqueta" style={{ textAlign: "center" }}>
-        La ubicación se pide solo al marcar. Debes estar a 55 m o menos del local.
+        La ubicación se pide solo al marcar. Debes estar a {RADIO_M} m o menos del local.
       </p>
     </div>
   );

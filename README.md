@@ -1,6 +1,6 @@
 # Asistencia · El Rinconcito Minero
 
-Marcación de llegada por geolocalización (radio de 55 m, una cuenta por celular) para **El Rinconcito Minero · Huaraz** (Jr. Julián de Morales 757).
+Marcación de llegada por geolocalización (radio de 35 m, una cuenta por celular) para **El Rinconcito Minero · Huaraz** (Jr. Julián de Morales 757).
 Next.js (App Router) + TypeScript + Supabase. Documentos maestros: [`PRD.md`](PRD.md), [`ASISTENCIA_LOGIC.md`](ASISTENCIA_LOGIC.md) y [`supabase/001_asistencia.sql`](supabase/001_asistencia.sql).
 
 ## Puesta en marcha (ensayo)
@@ -12,12 +12,13 @@ Next.js (App Router) + TypeScript + Supabase. Documentos maestros: [`PRD.md`](PR
    - `supabase/003_ubicacion.sql` (centro del radio)
    - `supabase/004_llegadas_dispositivo.sql` (solo llegada, 55 m, IP y una sesión por celular)
    - `supabase/005_cuenta_prueba.sql` (cuentas de prueba con `is_test`: marcas ilimitadas para medir el radio)
+   - `supabase/006_ubicacion_radio_35.sql` (nueva ubicación del local y radio de 35 m)
 3. Copia `.env.example` a `.env.local` y completa los valores. `SUPABASE_SERVICE_ROLE_KEY` solo vive en el servidor.
 4. Instala y crea el primer administrador (proceso controlado del servidor):
    ```bash
    npm ci
    npm run crear-admin -- <usuario> "<Nombre visible>"
-   npm run configurar-local -- <latitud> <longitud>   # centro del radio de 55 m
+   npm run configurar-local -- <latitud> <longitud>   # centro del radio de 35 m
    npm run sembrar-ensayo                             # opcional: datos ficticios
    npm run dev
    ```
