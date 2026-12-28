@@ -1,10 +1,10 @@
 /**
  * Créditos de tolerancia del reglamento (rigen desde enero de 2027).
- * Cada mes: 10 minutos y 2 tardanzas. Basta con agotar uno para perder toda la
+ * Cada mes: 15 minutos y 3 tardanzas. Basta con agotar uno para perder toda la
  * tolerancia; desde ahí cada minuto de tardanza en exceso cuesta S/ 2.
  */
-export const MINUTOS_TOLERANCIA = 10;
-export const TARDANZAS_TOLERANCIA = 2;
+export const MINUTOS_TOLERANCIA = 15;
+export const TARDANZAS_TOLERANCIA = 3;
 export const MULTA_POR_MINUTO = 2;
 /** Primer mes (YYYY-MM) en que se aplican los créditos. */
 export const MES_INICIO = "2027-01";

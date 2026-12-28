@@ -15,12 +15,17 @@ export interface ResumenReglamento {
 }
 interface Texto { id: number; titulo: string; cuerpo: string }
 
+/** **texto** en negrita. */
+function Linea({ t }: { t: string }) {
+  return <>{t.split(/(\*\*[^*]+\*\*)/).map((p, i) => (p.startsWith("**") && p.endsWith("**") ? <b key={i}>{p.slice(2, -2)}</b> : p))}</>;
+}
+
 /** Convierte el texto simple del reglamento (## títulos, - viñetas) en bloques. */
 function Cuerpo({ texto }: { texto: string }) {
   const bloques: React.ReactNode[] = [];
   let lista: string[] = [];
   const cerrar = () => {
-    if (lista.length) bloques.push(<ul key={bloques.length}>{lista.map((l, i) => <li key={i}>{l}</li>)}</ul>);
+    if (lista.length) bloques.push(<ul key={bloques.length}>{lista.map((l, i) => <li key={i}><Linea t={l} /></li>)}</ul>);
     lista = [];
   };
   for (const linea of texto.split("\n").map((l) => l.trim())) {
@@ -28,7 +33,7 @@ function Cuerpo({ texto }: { texto: string }) {
     if (linea.startsWith("- ")) { lista.push(linea.slice(2)); continue; }
     cerrar();
     if (linea.startsWith("## ")) bloques.push(<h3 key={bloques.length}>{linea.slice(3)}</h3>);
-    else bloques.push(<p key={bloques.length}>{linea}</p>);
+    else bloques.push(<p key={bloques.length}><Linea t={linea} /></p>);
   }
   cerrar();
   return <>{bloques}</>;
