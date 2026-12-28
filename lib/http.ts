@@ -57,6 +57,8 @@ export function errorRpc(error: { message?: string; details?: string | null } | 
       const distancia = Number(error?.details);
       return fail(422, code, "Fuera del radio permitido.", { distanciaM: Number.isFinite(distancia) ? distancia : null });
     }
+    case "REGLAMENTO_PENDIENTE":
+      return fail(403, code, "Antes de marcar debes leer y firmar el reglamento.");
     case "VENUE_UNSET":
       return fail(503, code, "El local no tiene ubicación configurada. No se registró la marca.");
     case "NOT_FOUND":

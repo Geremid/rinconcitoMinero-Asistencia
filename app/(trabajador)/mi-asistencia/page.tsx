@@ -1,6 +1,9 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ErrorApi } from "@/components/api";
+import { TarjetaCreditos } from "@/components/Creditos";
+import { Campana, textoPlazo, VentanaReglamento, type ResumenReglamento } from "@/components/Reglamento";
+import type { Creditos } from "@/lib/domain/tolerancia";
 import { MSG, RADIO_M } from "@/lib/domain/mensajes";
 import { mensajeAlAzar } from "@/lib/domain/motivacion";
 import { fechaLima, horaLima } from "@/lib/domain/time";
@@ -11,12 +14,16 @@ interface Estado {
   llegadaHoy: string | null;
   ultimaLlegada: string | null;
   esPrueba?: boolean;
+  horaEntrada?: string | null;
+  creditos?: Creditos | null;
+  reglamento?: ResumenReglamento | null;
 }
 interface Recibo { requestId: string; horaOficial: string; distanciaM?: number }
 interface Intento { requestId: string }
 type Aviso = { tipo: "ok" | "err" | "warn" | "info"; texto: string } | null;
 
 const CLAVE_PENDIENTE = "rinconcito.intentoPendiente";
+const claveOmitido = (v: number) => `rinconcito.reglamentoOmitido.v${v}`;
 
 function ubicar(): Promise<GeolocationPosition> {
   return new Promise((res, rej) => {
@@ -34,11 +41,19 @@ export default function MiAsistencia() {
   const [ahora, setAhora] = useState<Date | null>(null);
   const [motivacion, setMotivacion] = useState<string | null>(null);
   useEffect(() => setMotivacion(mensajeAlAzar()), []);
+  const [ventana, setVentana] = useState<null | "aviso" | "leer">(null);
+  const revisado = useRef(false);
 
   const cargar = useCallback(async () => {
     const e = await api<Estado>("/api/mi-asistencia");
     desfase.current = new Date(e.horaServidor).getTime() - Date.now();
     setEstado(e);
+    // El aviso aparece al entrar: en la etapa suave una vez por sesión; en la urgente, siempre.
+    const g = e.reglamento;
+    if (!revisado.current && g && !g.firmado) {
+      revisado.current = true;
+      if (g.fase === "urgente" || !sessionStorage.getItem(claveOmitido(g.version))) setVentana("aviso");
+    }
   }, []);
 
   /** Consulta un intento incierto antes de permitir reenviarlo. */
@@ -85,6 +100,10 @@ export default function MiAsistencia() {
 
   async function marcar() {
     if (!estado || (estado.llegadaHoy && !reintento)) return;
+    if (estado.reglamento?.bloqueaMarca) {
+      setVentana("aviso");
+      return;
+    }
     const intento = reintento ?? { requestId: crypto.randomUUID() };
     setAviso(null);
     setFase("ubicando");
@@ -120,6 +139,10 @@ export default function MiAsistencia() {
         setFase("listo");
         if (err.codigo === "OUTSIDE_RADIUS") setAviso({ tipo: "err", texto: MSG.fueraRadio(Number(err.datos.distanciaM ?? 0)) });
         else if (err.codigo === "ALREADY_IN") setAviso({ tipo: "warn", texto: MSG.yaDentro });
+        else if (err.codigo === "REGLAMENTO_PENDIENTE") {
+          setAviso({ tipo: "warn", texto: err.message });
+          setVentana("aviso");
+        }
         else if (err.status === 429) setAviso({ tipo: "warn", texto: MSG.demasiados });
         else setAviso({ tipo: "err", texto: err.message });
         await cargar().catch(() => undefined);
@@ -142,15 +165,21 @@ export default function MiAsistencia() {
   }
 
   const yaLlego = !!estado.llegadaHoy && !reintento;
+  const reg = estado.reglamento;
+  const bloqueado = !!reg?.bloqueaMarca;
+  const cerrarVentana = () => {
+    if (reg && !reg.firmado) sessionStorage.setItem(claveOmitido(reg.version), "1");
+    setVentana(null);
+  };
   const ocupado = fase !== "listo" || yaLlego;
   // Pose de Topito: celebra la marca, piensa ante un rechazo y descansa cuando ya marcó.
   const poseTopito =
     aviso?.tipo === "ok" ? "presentando" : aviso?.tipo === "err" || aviso?.tipo === "warn" ? "pensativo" : yaLlego ? "reposo" : "saludando";
   const textoBoton =
-    fase === "ubicando" ? "Obteniendo ubicación…" : fase === "enviando" ? "Registrando…" : fase === "verificando" ? "Verificando…" : yaLlego ? `Llegada registrada · ${horaLima(estado.llegadaHoy!)}` : reintento ? "Reintentar llegada" : "Marcar llegada";
+    fase === "ubicando" ? "Obteniendo ubicación…" : fase === "enviando" ? "Registrando…" : fase === "verificando" ? "Verificando…" : yaLlego ? `Llegada registrada · ${horaLima(estado.llegadaHoy!)}` : reintento ? "Reintentar llegada" : bloqueado ? "Firma el reglamento para marcar" : "Marcar llegada";
 
   return (
-    <div className="pila estrecho" style={{ margin: "0 auto" }}>
+    <div className={`pila estrecho ${estado.reglamento ? "con-campana" : ""}`} style={{ margin: "0 auto" }}>
       {estado.esPrueba && (
         <p className="aviso info" role="status">
           <b>Cuenta de prueba.</b> Puedes marcar las veces que quieras para ver desde dónde acepta el radio de {RADIO_M} m. Cada intento te dice a cuántos metros estás.
@@ -168,9 +197,16 @@ export default function MiAsistencia() {
         </div>
       </section>
 
+      {reg && !reg.firmado && (
+        <div className={`aviso ${reg.fase === "urgente" ? "err" : "warn"} aviso-regl`} role="status">
+          <span><b>Reglamento pendiente.</b> {textoPlazo(reg)}.</span>
+          <button className="btn chico" onClick={() => setVentana("leer")}>Leer y firmar</button>
+        </div>
+      )}
+
       <button className={`btn accion ${yaLlego ? "salida" : "entrada"}`} onClick={marcar} disabled={ocupado} aria-live="polite">
         {textoBoton}
-        {!ocupado && <small>Una vez al día, al llegar al local</small>}
+        {!ocupado && <small>{bloqueado ? "Primero lee y firma el reglamento" : "Una vez al día, al llegar al local"}</small>}
       </button>
 
       {aviso && (
@@ -185,6 +221,7 @@ export default function MiAsistencia() {
           <b>{estado.ultimaLlegada ? `${fechaLima(estado.ultimaLlegada)} ${horaLima(estado.ultimaLlegada)}` : "Aún no tienes marcas"}</b>
         </div>
       </section>
+      {estado.creditos && <TarjetaCreditos c={estado.creditos} horaEntrada={estado.horaEntrada ?? null} />}
       {motivacion && (
         <div className="topito-msg">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -198,6 +235,19 @@ export default function MiAsistencia() {
       <p className="etiqueta" style={{ textAlign: "center" }}>
         La ubicación se pide solo al marcar. Debes estar a {RADIO_M} m o menos del local.
       </p>
+      {reg && <Campana pendiente={!reg.firmado} urgente={reg.fase === "urgente"} onClick={() => setVentana(reg.firmado ? "leer" : "aviso")} />}
+      {reg && ventana && (
+        <VentanaReglamento
+          key={ventana}
+          r={reg}
+          empezarLeyendo={ventana === "leer"}
+          onCerrar={cerrarVentana}
+          onFirmado={() => {
+            sessionStorage.removeItem(claveOmitido(reg.version));
+            cargar().catch(() => undefined);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, ErrorApi } from "@/components/api";
 
-interface Persona { id: string; username: string; display_name: string; role: "employee" | "admin"; active: boolean }
+interface Persona { id: string; username: string; display_name: string; role: "employee" | "admin"; active: boolean; entry_time: string | null }
 
 export default function Personal() {
   const [lista, setLista] = useState<Persona[]>([]);
@@ -45,6 +45,21 @@ export default function Personal() {
     }
   }
 
+  async function cambiarEntrada(p: Persona) {
+    const actual = p.entry_time?.slice(0, 5) ?? "";
+    const v = prompt(`Hora de entrada de ${p.display_name} (formato 24 h, ej. 08:00). Déjalo vacío para quitarla.\nEl cambio rige desde su siguiente llegada.`, actual);
+    if (v === null) return;
+    const hora = v.trim();
+    if (hora && !/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) return setAviso({ tipo: "err", texto: "Escribe la hora como 08:00 o 17:30." });
+    try {
+      await api(`/api/admin/personal/${p.id}`, { method: "PATCH", json: { horaEntrada: hora || null } });
+      setAviso({ tipo: "ok", texto: hora ? `Hora de entrada de ${p.display_name}: ${hora}. Rige desde su siguiente llegada.` : `Se quitó la hora de entrada de ${p.display_name}.` });
+      cargar();
+    } catch (err) {
+      msg(err);
+    }
+  }
+
   async function restablecer(p: Persona) {
     const nueva = prompt(`Nueva contraseña para ${p.display_name} (mínimo 8 caracteres):`);
     if (!nueva) return;
@@ -79,14 +94,21 @@ export default function Personal() {
       {aviso && <p className={`aviso ${aviso.tipo}`} role="status">{aviso.texto}</p>}
       <div className="tabla-wrap">
         <table>
-          <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Entrada</th><th>Estado</th><th>Acciones</th></tr></thead>
           <tbody>
-            {lista.length === 0 && <tr><td colSpan={5} className="vacio">Sin cuentas.</td></tr>}
+            {lista.length === 0 && <tr><td colSpan={6} className="vacio">Sin cuentas.</td></tr>}
             {lista.map((p) => (
               <tr key={p.id} style={p.active ? undefined : { opacity: 0.6 }}>
                 <td>{p.display_name}</td>
                 <td className="mono">{p.username}</td>
                 <td>{p.role === "admin" ? <span className="chip azul">Administrador</span> : <span className="chip">Trabajador</span>}</td>
+                <td>
+                  {p.role === "employee" ? (
+                    <button className={`btn chico ${p.entry_time ? "sec" : ""}`} onClick={() => cambiarEntrada(p)} disabled={!p.active} title="Cambiar hora de entrada">
+                      {p.entry_time ? `🕗 ${p.entry_time.slice(0, 5)}` : "Poner hora"}
+                    </button>
+                  ) : "—"}
+                </td>
                 <td>{p.active ? <span className="chip puntual">Activo</span> : <span className="chip">De baja</span>}</td>
                 <td style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
                   <button className="btn sec chico" onClick={() => restablecer(p)} disabled={!p.active}>Restablecer contraseña</button>
