@@ -252,5 +252,23 @@ button.bandeja-item:hover { background: var(--azul-claro); }
 .bandeja-mas { flex: none; color: var(--azul); font-weight: 700; font-size: 0.9rem; }
 .bandeja-enlace { color: var(--azul); font-weight: 700; text-decoration: underline; overflow-wrap: anywhere; }
 .avisos-push { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
+.icono-col { font-size: 1.25rem; line-height: 1; cursor: default; }
+.punto-estado { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: middle; }
+.punto-estado.activo { background: var(--verde); box-shadow: 0 0 0 3px rgb(52 116 71 / 0.18); }
+.punto-estado.baja { background: #b9b4a8; box-shadow: 0 0 0 3px rgb(0 0 0 / 0.06); }
+.leyenda { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; align-items: center; padding: 0.7rem 0.9rem; background: #fff;
+  border: 1px solid var(--linea); border-radius: var(--radio); font-size: 0.88rem; }
+.leyenda span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.leido-nube { position: relative; display: inline-block; }
+.leido-btn { font: inherit; background: none; border: 0; padding: 0.15rem 0.35rem; border-radius: 8px; cursor: pointer;
+  color: var(--azul); font-weight: 700; text-decoration: underline dotted; font-variant-numeric: tabular-nums; }
+.leido-btn:hover, .leido-btn[aria-expanded="true"] { background: var(--azul-claro); }
+.nube { position: fixed; z-index: 40; min-width: 190px; max-width: 260px; max-height: 240px; overflow: auto;
+  background: #fff; border: 1px solid var(--linea); border-radius: 12px; box-shadow: 0 10px 28px rgb(0 0 0 / 0.14); padding: 0.55rem 0.7rem; text-align: left; }
+.nube::before { content: ""; position: absolute; right: 14px; top: -7px; width: 12px; height: 12px; background: #fff;
+  border-left: 1px solid var(--linea); border-top: 1px solid var(--linea); transform: rotate(45deg); }
+.nube b { display: block; color: var(--azul); font-size: 0.8rem; margin-bottom: 0.3rem; }
+.nube ul { margin: 0; padding-left: 1rem; }
+.nube li { font-size: 0.88rem; margin: 0.15rem 0; }
 .bandeja-volver { font: inherit; font-size: 1.8rem; line-height: 1; border: 0; background: none; color: var(--azul); cursor: pointer; padding: 0 0.4rem 0 0; }
 @media (prefers-reduced-motion: reduce) { .campana.pend, .campana-punto::after, .regl-fondo, .regl-ventana { animation: none; } }

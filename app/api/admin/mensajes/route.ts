@@ -28,6 +28,9 @@ export async function GET() {
     trabajadores: trabajadores.map((p) => ({ id: p.id, nombre: p.display_name })).sort((a, b) => a.nombre.localeCompare(b.nombre)),
     mensajes: (msgs.data ?? []).map((m) => {
       const l = leidos.get(m.id) ?? new Set<string>();
+      const lectores = m.staff_id
+        ? (l.has(m.staff_id) ? [nombre.get(m.staff_id) ?? "—"] : [])
+        : trabajadores.filter((t) => l.has(t.id)).map((t) => t.display_name).sort((a, b) => a.localeCompare(b));
       return {
         id: m.id,
         titulo: m.title,
@@ -36,6 +39,7 @@ export async function GET() {
         para: m.staff_id ? nombre.get(m.staff_id) ?? "—" : null,
         leidoPor: m.staff_id ? (l.has(m.staff_id) ? 1 : 0) : trabajadores.filter((t) => l.has(t.id)).length,
         total: m.staff_id ? 1 : trabajadores.length,
+        lectores,
       };
     }),
   });

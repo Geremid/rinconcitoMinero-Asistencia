@@ -1,10 +1,45 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ErrorApi } from "@/components/api";
 import { fechaLima, horaLima } from "@/lib/domain/time";
 
-interface Mensaje { id: number; titulo: string; cuerpo: string; enviado: string; para: string | null; leidoPor: number; total: number }
+interface Mensaje { id: number; titulo: string; cuerpo: string; enviado: string; para: string | null; leidoPor: number; total: number; lectores: string[] }
 interface Trabajador { id: string; nombre: string }
+
+/** "2/14": al tocarlo muestra una nube con los nombres de quienes lo leyeron. */
+function Leido({ m }: { m: Mensaje }) {
+  const [abierta, setAbierta] = useState<{ top: number; right: number } | null>(null);
+  const caja = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!abierta) return;
+    const cerrar = () => setAbierta(null);
+    const fuera = (e: MouseEvent) => !caja.current?.contains(e.target as Node) && setAbierta(null);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setAbierta(null);
+    document.addEventListener("mousedown", fuera);
+    document.addEventListener("keydown", esc);
+    window.addEventListener("scroll", cerrar, true);
+    return () => {
+      window.removeEventListener("scroll", cerrar, true); document.removeEventListener("mousedown", fuera); document.removeEventListener("keydown", esc); };
+  }, [abierta]);
+  return (
+    <span className="leido-nube" ref={caja}>
+      <button type="button" className="leido-btn" aria-expanded={!!abierta} onClick={(e) => {
+        if (abierta) return setAbierta(null);
+        // La nube va "fija" para que la tabla no la recorte.
+        const r = e.currentTarget.getBoundingClientRect();
+        setAbierta({ top: r.bottom + 6, right: Math.max(8, window.innerWidth - r.right) });
+      }} title="Ver quién lo leyó">
+        {m.leidoPor}/{m.total}
+      </button>
+      {abierta && (
+        <span className="nube" role="dialog" aria-label="Quién lo leyó" style={{ top: abierta.top, right: abierta.right }}>
+          <b>Lo leyeron</b>
+          {m.lectores.length ? <ul>{m.lectores.map((n) => <li key={n}>{n}</li>)}</ul> : <span className="etiqueta">Nadie todavía.</span>}
+        </span>
+      )}
+    </span>
+  );
+}
 
 export default function Mensajes() {
   const [mensajes, setMensajes] = useState<Mensaje[]>([]);
@@ -79,7 +114,7 @@ export default function Mensajes() {
                 <td className="mono" style={{ whiteSpace: "nowrap" }}>{fechaLima(m.enviado)} {horaLima(m.enviado)}</td>
                 <td>{m.para ? <span className="chip azul">{m.para}</span> : <span className="chip">Todos</span>}</td>
                 <td><b>{m.titulo}</b><div className="etiqueta" style={{ whiteSpace: "pre-wrap" }}>{m.cuerpo.length > 160 ? `${m.cuerpo.slice(0, 160)}…` : m.cuerpo}</div></td>
-                <td className="num">{m.leidoPor}/{m.total}</td>
+                <td className="num"><Leido m={m} /></td>
                 <td><button className="btn sec chico" onClick={() => borrar(m)}>Borrar</button></td>
               </tr>
             ))}

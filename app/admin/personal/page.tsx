@@ -7,9 +7,9 @@ const cuando = (v: string) => `${fechaLima(v)} ${horaLima(v)}`;
 
 /** Cómo abre la plataforma: app instalada, solo enlace o aún no entra. */
 function ModoUso({ p }: { p: Persona }) {
-  if (!p.app_seen_at) return <span className="chip" title="Todavía no abre la plataforma desde que se empezó a registrar">Sin datos</span>;
-  if (p.app_installed_at) return <span className="chip puntual" title={`Como app: ${cuando(p.app_installed_at)}`}>📱 App</span>;
-  return <span className="chip pend" title={`Por enlace: ${cuando(p.app_seen_at)}`}>🌐 Solo enlace</span>;
+  if (!p.app_seen_at) return <span className="icono-col" title="Aún no abre la plataforma" aria-label="Sin datos">—</span>;
+  if (p.app_installed_at) return <span className="icono-col" title={`Tiene la app instalada (última vez como app: ${cuando(p.app_installed_at)})`} aria-label="App instalada">📲</span>;
+  return <span className="icono-col" title="Entra solo por el enlace" aria-label="Solo enlace">🔗</span>;
 }
 
 interface Persona { id: string; username: string; display_name: string; role: "employee" | "admin"; active: boolean; entry_time: string | null; app_mode: "app" | "enlace" | null; app_seen_at: string | null; app_installed_at: string | null; avisos: number }
@@ -170,8 +170,8 @@ export default function Personal() {
                   ) : "—"}
                 </td>
                 <td><ModoUso p={p} />{p.app_seen_at && <div className="etiqueta" style={{ fontSize: "0.75rem" }}>{cuando(p.app_seen_at)}</div>}</td>
-                <td>{p.role !== "employee" ? "—" : p.avisos ? <span className="chip puntual" title={`${p.avisos} celular(es)`}>🔔 Activos</span> : <span className="chip">🔕 No</span>}</td>
-                <td>{p.active ? <span className="chip puntual">Activo</span> : <span className="chip">De baja</span>}</td>
+                <td>{p.role !== "employee" ? "—" : p.avisos ? <span className="icono-col" title={`Le llegan avisos (${p.avisos} dispositivo${p.avisos === 1 ? "" : "s"})`} aria-label="Avisos activos">🔔</span> : <span className="icono-col" title="No le llegan avisos" aria-label="Sin avisos">🔕</span>}</td>
+                <td><span className={`punto-estado ${p.active ? "activo" : "baja"}`} title={p.active ? "Activo" : "De baja"} aria-label={p.active ? "Activo" : "De baja"} /></td>
                 <td style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
                   {p.role === "employee" && <button className="btn chico" onClick={() => reiniciarCreditos(p)} disabled={!p.active}>Restablecer créditos</button>}
                   <button className="btn sec chico" onClick={() => restablecer(p)} disabled={!p.active}>Restablecer contraseña</button>
@@ -181,6 +181,16 @@ export default function Personal() {
             ))}
           </tbody>
         </table>
+      </div>
+      <div className="leyenda" aria-label="Leyenda">
+        <b>Leyenda</b>
+        <span><i className="punto-estado activo" /> Activo</span>
+        <span><i className="punto-estado baja" /> De baja</span>
+        <span>📲 Usa la app instalada</span>
+        <span>🔗 Solo por enlace</span>
+        <span>🔔 Le llegan avisos</span>
+        <span>🔕 Sin avisos</span>
+        <span className="etiqueta">La fecha bajo “Usa” es la última vez que abrió la plataforma.</span>
       </div>
     </div>
   );
