@@ -123,7 +123,7 @@ export default function AdminReglamento() {
               </tbody>
             </table>
           </div>
-          <p className="etiqueta" style={{ margin: 0 }}>La hora de entrada se cambia en Personal y rige desde la siguiente llegada.</p>
+          <p className="etiqueta" style={{ margin: 0 }}>La hora de entrada se cambia en Cuentas y rige desde la siguiente llegada.</p>
         </>
       )}
     </div>

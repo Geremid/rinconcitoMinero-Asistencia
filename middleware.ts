@@ -23,5 +23,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.png|logo.png|topito-saludando.png|topito-presentando.png|topito-pensativo.png|topito-reposo.png).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.png|icon-192.png|icon-maskable.png|apple-touch-icon.png|manifest.webmanifest|sw.js|logo.png|topito-saludando.png|topito-presentando.png|topito-pensativo.png|topito-reposo.png).*)"],
 };

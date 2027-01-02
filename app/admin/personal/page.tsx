@@ -1,8 +1,18 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { api, ErrorApi } from "@/components/api";
+import { fechaLima, horaLima } from "@/lib/domain/time";
 
-interface Persona { id: string; username: string; display_name: string; role: "employee" | "admin"; active: boolean; entry_time: string | null }
+const cuando = (v: string) => `${fechaLima(v)} ${horaLima(v)}`;
+
+/** Cómo abre la plataforma: app instalada, solo enlace o aún no entra. */
+function ModoUso({ p }: { p: Persona }) {
+  if (!p.app_seen_at) return <span className="chip" title="Todavía no abre la plataforma desde que se empezó a registrar">Sin datos</span>;
+  if (p.app_installed_at) return <span className="chip puntual" title={`Como app: ${cuando(p.app_installed_at)}`}>📱 App</span>;
+  return <span className="chip pend" title={`Por enlace: ${cuando(p.app_seen_at)}`}>🌐 Solo enlace</span>;
+}
+
+interface Persona { id: string; username: string; display_name: string; role: "employee" | "admin"; active: boolean; entry_time: string | null; app_mode: "app" | "enlace" | null; app_seen_at: string | null; app_installed_at: string | null }
 
 export default function Personal() {
   const [lista, setLista] = useState<Persona[]>([]);
@@ -82,7 +92,7 @@ export default function Personal() {
 
   return (
     <div className="pila">
-      <div className="titulo-pag"><h1>Personal</h1></div>
+      <div className="titulo-pag"><h1>Cuentas</h1></div>
       <form className="tarjeta form" onSubmit={crear}>
         <h2>Nueva cuenta</h2>
         <div className="form-fila">
@@ -103,9 +113,9 @@ export default function Personal() {
       {aviso && <p className={`aviso ${aviso.tipo}`} role="status">{aviso.texto}</p>}
       <div className="tabla-wrap">
         <table>
-          <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Entrada</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Entrada</th><th>Usa</th><th>Estado</th><th>Acciones</th></tr></thead>
           <tbody>
-            {lista.length === 0 && <tr><td colSpan={6} className="vacio">Sin cuentas.</td></tr>}
+            {lista.length === 0 && <tr><td colSpan={7} className="vacio">Sin cuentas.</td></tr>}
             {lista.map((p) => (
               <tr key={p.id} style={p.active ? undefined : { opacity: 0.6 }}>
                 <td>{p.display_name}</td>
@@ -118,6 +128,7 @@ export default function Personal() {
                     </button>
                   ) : "—"}
                 </td>
+                <td><ModoUso p={p} />{p.app_seen_at && <div className="etiqueta" style={{ fontSize: "0.75rem" }}>{cuando(p.app_seen_at)}</div>}</td>
                 <td>{p.active ? <span className="chip puntual">Activo</span> : <span className="chip">De baja</span>}</td>
                 <td style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
                   {p.role === "employee" && <button className="btn chico" onClick={() => reiniciarCreditos(p)} disabled={!p.active}>Restablecer créditos</button>}

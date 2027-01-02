@@ -10,7 +10,7 @@ export async function GET() {
   if (error) return error;
   const { data, error: e } = await supabaseService()
     .from("staff")
-    .select("id,username,display_name,role,active,entry_time")
+    .select("id,username,display_name,role,active,entry_time,app_mode,app_seen_at,app_installed_at")
     .order("active", { ascending: false })
     .order("display_name");
   if (e) return fail(500, "ERROR_INTERNO", "No pudimos cargar el personal.");
