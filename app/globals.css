@@ -239,9 +239,16 @@ dialog::backdrop { background: rgb(0 0 0 / 0.45); }
 button.bandeja-item:hover { background: var(--azul-claro); }
 .bandeja-icono { font-size: 1.2rem; line-height: 1.3; }
 .bandeja-texto { display: grid; gap: 0.15rem; min-width: 0; }
-.bandeja-texto b { color: var(--azul); }
 .bandeja-texto small { color: var(--gris); font-size: 0.78rem; }
 .bandeja-cuerpo { font-size: 0.93rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .bandeja-cuerpo.corto { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; }
+.bandeja-titulo { color: var(--azul); font-weight: 400; }
+.bandeja-item.nuevo .bandeja-titulo { font-weight: 700; }
+.bandeja-item.nuevo .bandeja-cuerpo { font-weight: 600; }
+.bandeja-item.visto { background: #fdfcf8; }
+.bandeja-item.visto .bandeja-cuerpo { color: #4a4a4a; }
+.bandeja-linea { display: flex; align-items: baseline; gap: 0.4rem; min-width: 0; }
+.bandeja-cuerpo.una { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bandeja-mas { flex: none; color: var(--azul); font-weight: 700; font-size: 0.9rem; }
 .bandeja-volver { font: inherit; font-size: 1.8rem; line-height: 1; border: 0; background: none; color: var(--azul); cursor: pointer; padding: 0 0.4rem 0 0; }
 @media (prefers-reduced-motion: reduce) { .campana.pend, .campana-punto::after, .regl-fondo, .regl-ventana { animation: none; } }

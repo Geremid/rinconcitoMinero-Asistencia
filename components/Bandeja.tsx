@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { textoPlazo, type ResumenReglamento } from "@/components/Reglamento";
 import { fechaLima, horaLima } from "@/lib/domain/time";
 
@@ -65,39 +65,47 @@ export function Bandeja({ reglamento, mensajes, onCerrar, onAbrirReglamento, onL
             </div>
             <div className="regl-doc bandeja-lista">
               {vacia && <p className="vacio">No tienes notificaciones.</p>}
-              {reglamento && (
-                <button className={`bandeja-item ${!reglamento.firmado ? "nuevo" : ""}`} onClick={onAbrirReglamento}>
-                  <span className="bandeja-icono" aria-hidden>📜</span>
-                  <span className="bandeja-texto">
-                    <b>{reglamento.titulo}</b>
-                    <small>{reglamento.firmado ? "✓ Firmado · toca para leerlo" : `${textoPlazo(reglamento)} · toca para leer y firmar`}</small>
-                  </span>
-                  {!reglamento.firmado && <span className={`chip ${reglamento.fase === "urgente" ? "tarde" : "pend"}`}>Pendiente</span>}
-                </button>
-              )}
-              {mensajes.map((m) =>
-                esCorto(m) ? (
-                  <div key={m.id} className={`bandeja-item fijo ${nuevos.has(m.id) ? "nuevo" : ""}`}>
-                    <span className="bandeja-icono" aria-hidden>💬</span>
-                    <span className="bandeja-texto">
-                      <b>{m.titulo}</b>
-                      <span className="bandeja-cuerpo">{m.cuerpo}</span>
-                      <small>{fechaLima(m.enviado)} {horaLima(m.enviado)}</small>
-                    </span>
-                    {nuevos.has(m.id) && <span className="chip azul">Nuevo</span>}
-                  </div>
-                ) : (
-                  <button key={m.id} className={`bandeja-item ${nuevos.has(m.id) ? "nuevo" : ""}`} onClick={() => abrir(m)}>
-                    <span className="bandeja-icono" aria-hidden>✉️</span>
-                    <span className="bandeja-texto">
-                      <b>{m.titulo}</b>
-                      <span className="bandeja-cuerpo corto">{m.cuerpo}</span>
-                      <small>{fechaLima(m.enviado)} {horaLima(m.enviado)} · toca para leer completo</small>
-                    </span>
-                    {nuevos.has(m.id) && <span className="chip azul">Nuevo</span>}
-                  </button>
-                ),
-              )}
+              {/* Primero lo nuevo (reglamento por firmar y mensajes sin leer), luego lo ya visto. */}
+              {[true, false].map((esNuevo) => (
+                <Fragment key={String(esNuevo)}>
+                  {reglamento && !reglamento.firmado === esNuevo && (
+                    <button className={`bandeja-item ${esNuevo ? "nuevo" : "visto"}`} onClick={onAbrirReglamento}>
+                      <span className="bandeja-icono" aria-hidden>📜</span>
+                      <span className="bandeja-texto">
+                        <span className="bandeja-titulo">{reglamento.titulo}</span>
+                        <small>{reglamento.firmado ? "✓ Firmado · toca para leerlo" : `${textoPlazo(reglamento)} · toca para leer y firmar`}</small>
+                      </span>
+                      {esNuevo && <span className={`chip ${reglamento.fase === "urgente" ? "tarde" : "pend"}`}>Pendiente</span>}
+                    </button>
+                  )}
+                  {mensajes.filter((m) => nuevos.has(m.id) === esNuevo).map((m) =>
+                    esCorto(m) ? (
+                      <div key={m.id} className={`bandeja-item fijo ${esNuevo ? "nuevo" : "visto"}`}>
+                        <span className="bandeja-icono" aria-hidden>💬</span>
+                        <span className="bandeja-texto">
+                          <span className="bandeja-titulo">{m.titulo}</span>
+                          <span className="bandeja-cuerpo">{m.cuerpo}</span>
+                          <small>{fechaLima(m.enviado)} {horaLima(m.enviado)}</small>
+                        </span>
+                        {esNuevo && <span className="chip azul">Nuevo</span>}
+                      </div>
+                    ) : (
+                      <button key={m.id} className={`bandeja-item ${esNuevo ? "nuevo" : "visto"}`} onClick={() => abrir(m)}>
+                        <span className="bandeja-icono" aria-hidden>✉️</span>
+                        <span className="bandeja-texto">
+                          <span className="bandeja-titulo">{m.titulo}</span>
+                          <span className="bandeja-linea">
+                            <span className="bandeja-cuerpo una">{m.cuerpo.replace(/\s+/g, " ")}</span>
+                            <b className="bandeja-mas">Ver más</b>
+                          </span>
+                          <small>{fechaLima(m.enviado)} {horaLima(m.enviado)}</small>
+                        </span>
+                        {esNuevo && <span className="chip azul">Nuevo</span>}
+                      </button>
+                    ),
+                  )}
+                </Fragment>
+              ))}
             </div>
           </div>
         )}
