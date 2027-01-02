@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ErrorApi } from "@/components/api";
+import { ActivarAvisos } from "@/components/ActivarAvisos";
 import { Bandeja, type Notificacion } from "@/components/Bandeja";
 import { TarjetaCreditos } from "@/components/Creditos";
 import { Campana, textoPlazo, VentanaReglamento, type ResumenReglamento } from "@/components/Reglamento";
@@ -205,6 +206,7 @@ export default function MiAsistencia() {
           <b>Cuenta de prueba.</b> Puedes marcar las veces que quieras para ver desde dónde acepta el radio de {RADIO_M} m. Cada intento te dice a cuántos metros estás.
         </p>
       )}
+      <ActivarAvisos />
       <section className="tarjeta saludo">
         <p className="etiqueta" style={{ margin: 0 }}>Hola,</p>
         <h1>{estado.nombre}</h1>

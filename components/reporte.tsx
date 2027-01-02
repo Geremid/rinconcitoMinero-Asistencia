@@ -57,7 +57,7 @@ export function TablaLlegadas({ r, conFecha = true }: { r: Reporte; conFecha?: b
               <td className="mono">{horaLima(l.hora)}</td>
               <td className="num">{metros(l.distanciaM)}</td>
               <td>{l.dispositivo}<div className="etiqueta mono" style={{ fontSize: "0.78rem" }}>{l.ip || "—"}</div></td>
-              <td>{l.sospechosa ? <span className="chip pend" title={l.motivo}>⚠ Posible suplantación</span> : <span className="chip">Normal</span>}
+              <td>{l.sospechosa ? <span className="chip pend" title={l.motivo}>⚠ Posible suplantación</span> : l.motivo ? <span className="chip azul">{l.motivo}</span> : <span className="chip">Normal</span>}
                 {l.sospechosa && <div className="etiqueta" style={{ fontSize: "0.78rem", marginTop: 4 }}>{l.motivo}</div>}
               </td>
             </tr>

@@ -14,7 +14,11 @@ export async function GET() {
     .order("active", { ascending: false })
     .order("display_name");
   if (e) return fail(500, "ERROR_INTERNO", "No pudimos cargar el personal.");
-  return ok({ personal: data });
+  // Cuántos celulares de cada persona tienen los avisos activados.
+  const { data: subs } = await supabaseService().from("push_subscriptions").select("staff_id");
+  const avisos = new Map<string, number>();
+  (subs ?? []).forEach((s) => avisos.set(s.staff_id, (avisos.get(s.staff_id) ?? 0) + 1));
+  return ok({ personal: (data ?? []).map((p) => ({ ...p, avisos: avisos.get(p.id) ?? 0 })) });
 }
 
 const Alta = z.object({

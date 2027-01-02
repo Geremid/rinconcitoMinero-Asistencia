@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { exigir } from "@/lib/auth";
 import { fail, leerJson, ok, verificarOrigen } from "@/lib/http";
+import { enviarAviso } from "@/lib/push";
 import { supabaseService } from "@/lib/supabase/server";
 
 /** Mensajes enviados, con a quién iban y cuántos los leyeron. */
@@ -61,7 +62,9 @@ export async function POST(req: NextRequest) {
   }
   const { error: e } = await sb.from("messages").insert({ title: titulo, body: texto, staff_id: para === "todos" ? null : para });
   if (e) return fail(500, "ERROR_INTERNO", "No pudimos enviar el mensaje.");
-  return ok({ ok: true }, 201);
+  // Aviso al celular de quienes activaron las notificaciones.
+  const celulares = await enviarAviso(para === "todos" ? null : [para], { titulo, cuerpo: texto, url: "/mi-asistencia" }).catch(() => 0);
+  return ok({ ok: true, celulares }, 201);
 }
 
 export async function DELETE(req: NextRequest) {

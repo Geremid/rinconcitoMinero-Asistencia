@@ -22,5 +22,5 @@ try {
   renameSync(RESPALDO, LOCAL);
 }
 const env = readFileSync(".open-next/cloudflare/next-env.mjs", "utf8");
-if (/sb_secret_|SUPABASE_SERVICE_ROLE_KEY/.test(env)) throw new Error("La llave secreta quedó en el paquete. No publiques.");
+if (/sb_secret_|SUPABASE_SERVICE_ROLE_KEY|VAPID_PRIVATE_KEY/.test(env)) throw new Error("La llave secreta quedó en el paquete. No publiques.");
 console.log("Paquete sin secretos ✔");

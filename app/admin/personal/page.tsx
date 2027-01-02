@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { api, ErrorApi } from "@/components/api";
-import { fechaLima, horaLima } from "@/lib/domain/time";
+import { fechaClaveLima, fechaLima, horaLima } from "@/lib/domain/time";
 
 const cuando = (v: string) => `${fechaLima(v)} ${horaLima(v)}`;
 
@@ -12,7 +12,7 @@ function ModoUso({ p }: { p: Persona }) {
   return <span className="chip pend" title={`Por enlace: ${cuando(p.app_seen_at)}`}>🌐 Solo enlace</span>;
 }
 
-interface Persona { id: string; username: string; display_name: string; role: "employee" | "admin"; active: boolean; entry_time: string | null; app_mode: "app" | "enlace" | null; app_seen_at: string | null; app_installed_at: string | null }
+interface Persona { id: string; username: string; display_name: string; role: "employee" | "admin"; active: boolean; entry_time: string | null; app_mode: "app" | "enlace" | null; app_seen_at: string | null; app_installed_at: string | null; avisos: number }
 
 export default function Personal() {
   const [lista, setLista] = useState<Persona[]>([]);
@@ -70,6 +70,26 @@ export default function Personal() {
     }
   }
 
+  const [llegada, setLlegada] = useState<{ p: Persona; fecha: string; hora: string; enviando: boolean } | null>(null);
+
+  async function guardarLlegada(e: React.FormEvent) {
+    e.preventDefault();
+    if (!llegada) return;
+    setLlegada({ ...llegada, enviando: true });
+    try {
+      const r = await api<{ minutosTarde: number | null }>(`/api/admin/personal/${llegada.p.id}/llegada`, {
+        method: "POST",
+        json: { fecha: llegada.fecha, hora: llegada.hora },
+      });
+      const t = r.minutosTarde === null ? "sin hora de entrada asignada" : r.minutosTarde > 0 ? `${r.minutosTarde} min tarde` : "puntual";
+      setAviso({ tipo: "ok", texto: `Llegada de ${llegada.p.display_name} registrada: ${llegada.hora} (${t}). Se le envió un aviso.` });
+      setLlegada(null);
+    } catch (err) {
+      msg(err);
+      setLlegada({ ...llegada, enviando: false });
+    }
+  }
+
   async function reiniciarCreditos(p: Persona) {
     try {
       await api(`/api/admin/personal/${p.id}`, { method: "PATCH", json: { restablecerCreditos: true } });
@@ -111,11 +131,24 @@ export default function Personal() {
         <p className="etiqueta" style={{ margin: 0 }}>No hay registro público: solo el administrador crea cuentas. El usuario no se puede cambiar después.</p>
       </form>
       {aviso && <p className={`aviso ${aviso.tipo}`} role="status">{aviso.texto}</p>}
+      {llegada && (
+        <div className="regl-fondo" role="presentation" onClick={(e) => e.target === e.currentTarget && !llegada.enviando && setLlegada(null)}>
+          <form className="regl-ventana pila" style={{ gap: "0.8rem" }} role="dialog" aria-modal="true" aria-labelledby="llegada-titulo" onSubmit={guardarLlegada}>
+            <h2 id="llegada-titulo" style={{ margin: 0 }}>Asignar llegada</h2>
+            <p style={{ margin: 0 }}>Registra la llegada de <b>{llegada.p.display_name}</b> de un día que no marcó. Cuenta igual que una marca: si pasó su hora de entrada{llegada.p.entry_time ? ` (${llegada.p.entry_time.slice(0, 5)})` : ""}, descuenta créditos de tolerancia.</p>
+            <label>Día<input type="date" value={llegada.fecha} max={fechaClaveLima(new Date())} onChange={(e) => setLlegada({ ...llegada, fecha: e.target.value })} required /></label>
+            <label>Hora de llegada<input type="time" value={llegada.hora} onChange={(e) => setLlegada({ ...llegada, hora: e.target.value })} required /></label>
+            <p className="etiqueta" style={{ margin: 0 }}>Se le enviará un aviso a su campanita.</p>
+            <button className="btn" disabled={llegada.enviando || !llegada.fecha || !llegada.hora}>{llegada.enviando ? "Registrando…" : "Registrar llegada"}</button>
+            <button type="button" className="btn sec" onClick={() => setLlegada(null)} disabled={llegada.enviando}>Cancelar</button>
+          </form>
+        </div>
+      )}
       <div className="tabla-wrap">
         <table>
-          <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Entrada</th><th>Usa</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Entrada</th><th>Llegada</th><th>Usa</th><th>Avisos</th><th>Estado</th><th>Acciones</th></tr></thead>
           <tbody>
-            {lista.length === 0 && <tr><td colSpan={7} className="vacio">Sin cuentas.</td></tr>}
+            {lista.length === 0 && <tr><td colSpan={9} className="vacio">Sin cuentas.</td></tr>}
             {lista.map((p) => (
               <tr key={p.id} style={p.active ? undefined : { opacity: 0.6 }}>
                 <td>{p.display_name}</td>
@@ -128,7 +161,16 @@ export default function Personal() {
                     </button>
                   ) : "—"}
                 </td>
+                <td>
+                  {p.role === "employee" ? (
+                    <button className="btn sec chico" disabled={!p.active} title="Registrar la llegada de un día que no marcó"
+                      onClick={() => setLlegada({ p, fecha: fechaClaveLima(new Date()), hora: p.entry_time?.slice(0, 5) ?? "", enviando: false })}>
+                      Asignar llegada
+                    </button>
+                  ) : "—"}
+                </td>
                 <td><ModoUso p={p} />{p.app_seen_at && <div className="etiqueta" style={{ fontSize: "0.75rem" }}>{cuando(p.app_seen_at)}</div>}</td>
+                <td>{p.role !== "employee" ? "—" : p.avisos ? <span className="chip puntual" title={`${p.avisos} celular(es)`}>🔔 Activos</span> : <span className="chip">🔕 No</span>}</td>
                 <td>{p.active ? <span className="chip puntual">Activo</span> : <span className="chip">De baja</span>}</td>
                 <td style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
                   {p.role === "employee" && <button className="btn chico" onClick={() => reiniciarCreditos(p)} disabled={!p.active}>Restablecer créditos</button>}

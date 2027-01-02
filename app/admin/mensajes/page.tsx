@@ -25,9 +25,10 @@ export default function Mensajes() {
     setEnviando(true);
     setAviso(null);
     try {
-      await api("/api/admin/mensajes", { method: "POST", json: nuevo });
+      const r = await api<{ celulares: number }>("/api/admin/mensajes", { method: "POST", json: nuevo });
       const a = nuevo.para === "todos" ? "todos los trabajadores" : trabajadores.find((t) => t.id === nuevo.para)?.nombre;
-      setAviso({ tipo: "ok", texto: `Mensaje enviado a ${a}. Le aparecerá en la campanita.` });
+      const cel = r.celulares ? ` Llegó como aviso a ${r.celulares} celular${r.celulares === 1 ? "" : "es"}.` : "";
+      setAviso({ tipo: "ok", texto: `Mensaje enviado a ${a}. Aparece en la campanita.${cel}` });
       setNuevo({ titulo: "", cuerpo: "", para: nuevo.para });
       cargar();
     } catch (err) {
