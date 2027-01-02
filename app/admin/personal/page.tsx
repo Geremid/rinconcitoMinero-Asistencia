@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { api, ErrorApi } from "@/components/api";
+import { Globo } from "@/components/Globo";
 import { fechaClaveLima, fechaLima, horaLima } from "@/lib/domain/time";
 
 const cuando = (v: string) => `${fechaLima(v)} ${horaLima(v)}`;
@@ -8,8 +9,13 @@ const cuando = (v: string) => `${fechaLima(v)} ${horaLima(v)}`;
 /** Cómo abre la plataforma: app instalada, solo enlace o aún no entra. */
 function ModoUso({ p }: { p: Persona }) {
   if (!p.app_seen_at) return <span className="icono-col" title="Aún no abre la plataforma" aria-label="Sin datos">—</span>;
-  if (p.app_installed_at) return <span className="icono-col" title={`Tiene la app instalada (última vez como app: ${cuando(p.app_installed_at)})`} aria-label="App instalada">📲</span>;
-  return <span className="icono-col" title="Entra solo por el enlace" aria-label="Solo enlace">🔗</span>;
+  const app = !!p.app_installed_at;
+  return (
+    <Globo etiqueta={<span className="icono-col">{app ? "📲" : "🔗"}</span>} titulo={app ? "App instalada: ver fecha" : "Solo enlace: ver fecha"}>
+      <b>{app ? "Usa la app instalada" : "Entra solo por el enlace"}</b>
+      Última vez que abrió: {cuando(p.app_seen_at)}
+    </Globo>
+  );
 }
 
 interface Persona { id: string; username: string; display_name: string; role: "employee" | "admin"; active: boolean; entry_time: string | null; app_mode: "app" | "enlace" | null; app_seen_at: string | null; app_installed_at: string | null; avisos: number }
@@ -153,7 +159,7 @@ export default function Personal() {
               <tr key={p.id} style={p.active ? undefined : { opacity: 0.6 }}>
                 <td>{p.display_name}</td>
                 <td className="mono">{p.username}</td>
-                <td>{p.role === "admin" ? <span className="chip azul">Administrador</span> : <span className="chip">Trabajador</span>}</td>
+                <td><span className="icono-col" title={p.role === "admin" ? "Administrador" : "Trabajador"} aria-label={p.role === "admin" ? "Administrador" : "Trabajador"}>{p.role === "admin" ? "🛡️" : "👷"}</span></td>
                 <td>
                   {p.role === "employee" ? (
                     <button className={`btn chico ${p.entry_time ? "sec" : ""}`} onClick={() => cambiarEntrada(p)} disabled={!p.active} title="Cambiar hora de entrada">
@@ -165,11 +171,11 @@ export default function Personal() {
                   {p.role === "employee" ? (
                     <button className="btn sec chico" disabled={!p.active} title="Registrar la llegada de un día que no marcó"
                       onClick={() => setLlegada({ p, fecha: fechaClaveLima(new Date()), hora: p.entry_time?.slice(0, 5) ?? "", enviando: false })}>
-                      Asignar llegada
+                      Asignar
                     </button>
                   ) : "—"}
                 </td>
-                <td><ModoUso p={p} />{p.app_seen_at && <div className="etiqueta" style={{ fontSize: "0.75rem" }}>{cuando(p.app_seen_at)}</div>}</td>
+                <td><ModoUso p={p} /></td>
                 <td>{p.role !== "employee" ? "—" : p.avisos ? <span className="icono-col" title={`Le llegan avisos (${p.avisos} dispositivo${p.avisos === 1 ? "" : "s"})`} aria-label="Avisos activos">🔔</span> : <span className="icono-col" title="No le llegan avisos" aria-label="Sin avisos">🔕</span>}</td>
                 <td><span className={`punto-estado ${p.active ? "activo" : "baja"}`} title={p.active ? "Activo" : "De baja"} aria-label={p.active ? "Activo" : "De baja"} /></td>
                 <td style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
@@ -184,13 +190,15 @@ export default function Personal() {
       </div>
       <div className="leyenda" aria-label="Leyenda">
         <b>Leyenda</b>
+        <span>🛡️ Administrador</span>
+        <span>👷 Trabajador</span>
         <span><i className="punto-estado activo" /> Activo</span>
         <span><i className="punto-estado baja" /> De baja</span>
         <span>📲 Usa la app instalada</span>
         <span>🔗 Solo por enlace</span>
         <span>🔔 Le llegan avisos</span>
         <span>🔕 Sin avisos</span>
-        <span className="etiqueta">La fecha bajo “Usa” es la última vez que abrió la plataforma.</span>
+        <span className="etiqueta">Toca 📲 o 🔗 para ver la última vez que abrió la plataforma.</span>
       </div>
     </div>
   );
