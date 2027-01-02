@@ -5,6 +5,23 @@ import { fechaLima, horaLima } from "@/lib/domain/time";
 
 export interface Notificacion { id: number; titulo: string; cuerpo: string; enviado: string; leido: boolean }
 
+/** Texto con las direcciones web convertidas en enlaces que se pueden tocar. */
+function ConEnlaces({ texto }: { texto: string }) {
+  return (
+    <>
+      {texto.split(/(https?:\/\/[^\s]+)/g).map((p, i) =>
+        /^https?:\/\//.test(p) ? (
+          <a key={i} href={p} target="_blank" rel="noopener noreferrer" className="bandeja-enlace" onClick={(e) => e.stopPropagation()}>
+            {p.replace(/^https?:\/\//, "")}
+          </a>
+        ) : (
+          p
+        ),
+      )}
+    </>
+  );
+}
+
 /** Un mensaje es corto si se lee completo en la bandeja sin abrirlo. */
 export const esCorto = (m: Pick<Notificacion, "cuerpo">) => m.cuerpo.length <= 180 && m.cuerpo.split("\n").length <= 3;
 
@@ -52,8 +69,7 @@ export function Bandeja({ reglamento, mensajes, onCerrar, onAbrirReglamento, onL
               <button className="regl-x" onClick={onCerrar} aria-label="Cerrar">×</button>
             </div>
             <div className="regl-doc">
-              <p className="etiqueta" style={{ marginTop: 0 }}>De la administración · {fechaLima(abierto.enviado)} {horaLima(abierto.enviado)}</p>
-              <p style={{ whiteSpace: "pre-wrap", margin: 0 }}>{abierto.cuerpo}</p>
+              <p style={{ whiteSpace: "pre-wrap", margin: 0 }}><ConEnlaces texto={abierto.cuerpo} /></p>
             </div>
             <div className="regl-pie"><button className="btn sec" onClick={() => setAbierto(null)}>Volver</button></div>
           </div>
@@ -84,7 +100,7 @@ export function Bandeja({ reglamento, mensajes, onCerrar, onAbrirReglamento, onL
                         <span className="bandeja-icono" aria-hidden>💬</span>
                         <span className="bandeja-texto">
                           <span className="bandeja-titulo">{m.titulo}</span>
-                          <span className="bandeja-cuerpo">{m.cuerpo}</span>
+                          <span className="bandeja-cuerpo"><ConEnlaces texto={m.cuerpo} /></span>
                           <small>{fechaLima(m.enviado)} {horaLima(m.enviado)}</small>
                         </span>
                         {esNuevo && <span className="chip azul">Nuevo</span>}

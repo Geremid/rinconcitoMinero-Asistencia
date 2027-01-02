@@ -250,5 +250,6 @@ button.bandeja-item:hover { background: var(--azul-claro); }
 .bandeja-linea { display: flex; align-items: baseline; gap: 0.4rem; min-width: 0; }
 .bandeja-cuerpo.una { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bandeja-mas { flex: none; color: var(--azul); font-weight: 700; font-size: 0.9rem; }
+.bandeja-enlace { color: var(--azul); font-weight: 700; text-decoration: underline; overflow-wrap: anywhere; }
 .bandeja-volver { font: inherit; font-size: 1.8rem; line-height: 1; border: 0; background: none; color: var(--azul); cursor: pointer; padding: 0 0.4rem 0 0; }
 @media (prefers-reduced-motion: reduce) { .campana.pend, .campana-punto::after, .regl-fondo, .regl-ventana { animation: none; } }
