@@ -1,11 +1,12 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ErrorApi } from "@/components/api";
+import { Bandeja, type Notificacion } from "@/components/Bandeja";
 import { TarjetaCreditos } from "@/components/Creditos";
 import { Campana, textoPlazo, VentanaReglamento, type ResumenReglamento } from "@/components/Reglamento";
 import type { Creditos } from "@/lib/domain/tolerancia";
 import { MSG, RADIO_M } from "@/lib/domain/mensajes";
-import { mensajeAlAzar } from "@/lib/domain/motivacion";
+import { mensajeAlAzar, TOQUES_TOPITO } from "@/lib/domain/motivacion";
 import { fechaLima, horaLima } from "@/lib/domain/time";
 
 interface Estado {
@@ -41,7 +42,26 @@ export default function MiAsistencia() {
   const [ahora, setAhora] = useState<Date | null>(null);
   const [motivacion, setMotivacion] = useState<string | null>(null);
   useEffect(() => setMotivacion(mensajeAlAzar()), []);
+  const [toques, setToques] = useState(0);
+  const [brinco, setBrinco] = useState(0);
+  // Cada toque trae otro mensaje, hasta 3. Desde el cuarto no pasa nada.
+  const tocarTopito = () => {
+    if (toques >= TOQUES_TOPITO) return;
+    setToques(toques + 1);
+    setMotivacion((m) => mensajeAlAzar(m));
+    setBrinco((b) => b + 1);
+  };
   const [ventana, setVentana] = useState<null | "aviso" | "leer">(null);
+  const [bandeja, setBandeja] = useState(false);
+  const [mensajes, setMensajes] = useState<Notificacion[]>([]);
+  const cargarMensajes = useCallback(() => {
+    api<{ mensajes: Notificacion[] }>("/api/notificaciones").then((r) => setMensajes(r.mensajes)).catch(() => undefined);
+  }, []);
+  useEffect(cargarMensajes, [cargarMensajes]);
+  const marcarLeidos = useCallback((ids: number[]) => {
+    setMensajes((ms) => ms.map((m) => (ids.includes(m.id) ? { ...m, leido: true } : m)));
+    api("/api/notificaciones", { method: "POST", json: { ids } }).catch(() => undefined);
+  }, []);
   const revisado = useRef(false);
 
   const cargar = useCallback(async () => {
@@ -179,7 +199,7 @@ export default function MiAsistencia() {
     fase === "ubicando" ? "Obteniendo ubicación…" : fase === "enviando" ? "Registrando…" : fase === "verificando" ? "Verificando…" : yaLlego ? `Llegada registrada · ${horaLima(estado.llegadaHoy!)}` : reintento ? "Reintentar llegada" : bloqueado ? "Firma el reglamento para marcar" : "Marcar llegada";
 
   return (
-    <div className={`pila estrecho ${estado.reglamento ? "con-campana" : ""}`} style={{ margin: "0 auto" }}>
+    <div className="pila estrecho con-campana" style={{ margin: "0 auto" }}>
       {estado.esPrueba && (
         <p className="aviso info" role="status">
           <b>Cuenta de prueba.</b> Puedes marcar las veces que quieras para ver desde dónde acepta el radio de {RADIO_M} m. Cada intento te dice a cuántos metros estás.
@@ -224,9 +244,12 @@ export default function MiAsistencia() {
       {estado.creditos && <TarjetaCreditos c={estado.creditos} horaEntrada={estado.horaEntrada ?? null} />}
       {motivacion && (
         <div className="topito-msg">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/topito-${poseTopito}.png`} alt="" aria-hidden width={200} height={320} decoding="async" draggable={false} />
-          <p className="topito-burbuja" aria-live="polite">
+          <button type="button" className={`topito-boton ${toques >= TOQUES_TOPITO ? "agotado" : ""}`} onClick={tocarTopito}
+            aria-label={toques >= TOQUES_TOPITO ? "Topito" : "Tocar a Topito para otro mensaje"}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img key={brinco} className={brinco ? "brinca" : ""} src={`/topito-${poseTopito}.png`} alt="" aria-hidden width={200} height={320} decoding="async" draggable={false} />
+          </button>
+          <p key={`b${brinco}`} className="topito-burbuja" aria-live="polite">
             <small>TOPITO</small>
             {motivacion}
           </p>
@@ -235,7 +258,20 @@ export default function MiAsistencia() {
       <p className="etiqueta" style={{ textAlign: "center" }}>
         La ubicación se pide solo al marcar. Debes estar a {RADIO_M} m o menos del local.
       </p>
-      {reg && <Campana pendiente={!reg.firmado} urgente={reg.fase === "urgente"} onClick={() => setVentana(reg.firmado ? "leer" : "aviso")} />}
+      <Campana
+        pendiente={(!!reg && !reg.firmado) || mensajes.some((m) => !m.leido)}
+        urgente={!!reg && !reg.firmado && reg.fase === "urgente"}
+        onClick={() => { cargarMensajes(); setBandeja(true); }}
+      />
+      {bandeja && (
+        <Bandeja
+          reglamento={reg}
+          mensajes={mensajes}
+          onCerrar={() => setBandeja(false)}
+          onLeidos={marcarLeidos}
+          onAbrirReglamento={() => { setBandeja(false); if (reg) setVentana(reg.firmado ? "leer" : "aviso"); }}
+        />
+      )}
       {reg && ventana && (
         <VentanaReglamento
           key={ventana}

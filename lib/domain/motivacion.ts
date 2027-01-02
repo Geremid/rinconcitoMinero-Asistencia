@@ -52,6 +52,13 @@ export const MENSAJES_MOTIVACION = [
   "Al terminar el día, siéntete orgulloso de lo que lograste.",
 ] as const;
 
-export function mensajeAlAzar(): string {
-  return MENSAJES_MOTIVACION[Math.floor(Math.random() * MENSAJES_MOTIVACION.length)];
+/** Un mensaje al azar; si se pasa el actual, nunca lo repite. */
+export function mensajeAlAzar(actual?: string | null): string {
+  let m: string;
+  do m = MENSAJES_MOTIVACION[Math.floor(Math.random() * MENSAJES_MOTIVACION.length)];
+  while (m === actual && MENSAJES_MOTIVACION.length > 1);
+  return m;
 }
+
+/** Veces que se puede tocar a Topito para que diga otro mensaje. */
+export const TOQUES_TOPITO = 3;

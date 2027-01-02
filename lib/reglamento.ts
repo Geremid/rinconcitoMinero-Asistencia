@@ -41,11 +41,15 @@ export function mesSiguiente(mes: string): string {
   return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
 }
 
-/** Créditos del mes para varios trabajadores a la vez. */
+/** Créditos del mes para varios trabajadores a la vez. Si el admin restableció
+ * los créditos de alguien, solo cuentan las llegadas posteriores a ese momento. */
 export async function creditosDelMes(mes: string, ids: string[]): Promise<Map<string, Creditos>> {
   const out = new Map<string, number[]>();
   ids.forEach((id) => out.set(id, []));
   if (ids.length) {
+    const { data: reinicios, error: er } = await supabaseService().from("staff").select("id,credits_reset_at").in("id", ids);
+    if (er) throw new Error("CONSULTA_FALLIDA");
+    const desde = new Map((reinicios ?? []).filter((r) => r.credits_reset_at).map((r) => [r.id, Date.parse(r.credits_reset_at)]));
     const { data, error } = await supabaseService()
       .from("receipts")
       .select("staff_id,late_minutes,marked_at")
@@ -56,7 +60,11 @@ export async function creditosDelMes(mes: string, ids: string[]): Promise<Map<st
       .order("marked_at")
       .limit(5000);
     if (error) throw new Error("CONSULTA_FALLIDA");
-    for (const r of data ?? []) out.get(r.staff_id)?.push(r.late_minutes ?? 0);
+    for (const r of data ?? []) {
+      const reinicio = desde.get(r.staff_id);
+      if (reinicio !== undefined && Date.parse(r.marked_at) <= reinicio) continue;
+      out.get(r.staff_id)?.push(r.late_minutes ?? 0);
+    }
   }
   return new Map([...out].map(([id, t]) => [id, calcularCreditos(mes, t)]));
 }

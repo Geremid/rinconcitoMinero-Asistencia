@@ -60,6 +60,15 @@ export default function Personal() {
     }
   }
 
+  async function reiniciarCreditos(p: Persona) {
+    try {
+      await api(`/api/admin/personal/${p.id}`, { method: "PATCH", json: { restablecerCreditos: true } });
+      setAviso({ tipo: "ok", texto: `Créditos de ${p.display_name} restablecidos: empieza otra vez con todos sus créditos del mes.` });
+    } catch (err) {
+      msg(err);
+    }
+  }
+
   async function restablecer(p: Persona) {
     const nueva = prompt(`Nueva contraseña para ${p.display_name} (mínimo 8 caracteres):`);
     if (!nueva) return;
@@ -111,6 +120,7 @@ export default function Personal() {
                 </td>
                 <td>{p.active ? <span className="chip puntual">Activo</span> : <span className="chip">De baja</span>}</td>
                 <td style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+                  {p.role === "employee" && <button className="btn chico" onClick={() => reiniciarCreditos(p)} disabled={!p.active}>Restablecer créditos</button>}
                   <button className="btn sec chico" onClick={() => restablecer(p)} disabled={!p.active}>Restablecer contraseña</button>
                   <button className="btn sec chico" onClick={() => cambiarActivo(p)}>{p.active ? "Dar de baja" : "Reactivar"}</button>
                 </td>

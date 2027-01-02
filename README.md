@@ -13,6 +13,7 @@ Next.js (App Router) + TypeScript + Supabase. Documentos maestros: [`PRD.md`](PR
    - `supabase/004_llegadas_dispositivo.sql` (solo llegada, 55 m, IP y una sesión por celular)
    - `supabase/005_cuenta_prueba.sql` (cuentas de prueba con `is_test`: marcas ilimitadas para medir el radio)
    - `supabase/006_ubicacion_radio_35.sql` (nueva ubicación del local y radio de 35 m)
+   - `supabase/009_bandeja_creditos_fuera_radio.sql` (mensajes de la campanita, restablecer créditos e intentos fuera del radio)
 3. Copia `.env.example` a `.env.local` y completa los valores. `SUPABASE_SERVICE_ROLE_KEY` solo vive en el servidor.
 4. Instala y crea el primer administrador (proceso controlado del servidor):
    ```bash

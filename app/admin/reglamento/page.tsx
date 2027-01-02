@@ -77,7 +77,7 @@ export default function AdminReglamento() {
                 {!datos && <tr><td colSpan={5} className="vacio">Cargando…</td></tr>}
                 {[...filas].sort((a, b) => Number(!!a.firma) - Number(!!b.firma)).map((f) => (
                   <tr key={f.id}>
-                    <td>{f.nombre} <span className="etiqueta mono">{f.usuario}</span></td>
+                    <td>{f.nombre}</td>
                     <td>{f.firma ? <span className="chip puntual">Firmado</span> : <span className="chip pend">Pendiente</span>}</td>
                     <td className="mono">{f.firma?.dni ?? "—"}</td>
                     <td className="mono">{f.firma ? fechaHoraLima(f.firma.fecha) : "—"}</td>

@@ -18,6 +18,8 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
           { href: "/admin/registros", texto: "Registros" },
           { href: "/admin/personal", texto: "Personal" },
           { href: "/admin/reglamento", texto: "Reglamento" },
+          { href: "/admin/mensajes", texto: "Mensajes" },
+          { href: "/admin/fuera-radio", texto: "Fuera del radio" },
         ]}
       />
       <main>{children}</main>

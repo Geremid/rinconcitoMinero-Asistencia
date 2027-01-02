@@ -172,11 +172,11 @@ export function VentanaReglamento({ r, onCerrar, onFirmado, empezarLeyendo = fal
   );
 }
 
-/** Campanita fija con punto que late mientras falte firmar. */
+/** Campanita fija: el punto late y la campana se mueve mientras haya algo nuevo o por firmar. */
 export function Campana({ pendiente, urgente, onClick }: { pendiente: boolean; urgente: boolean; onClick: () => void }) {
   return (
     <button className={`campana ${pendiente ? "pend" : ""} ${urgente ? "urgente" : ""}`} onClick={onClick}
-      aria-label={pendiente ? "Reglamento pendiente de firma" : "Ver reglamento"}>
+      aria-label={pendiente ? "Notificaciones: tienes algo nuevo" : "Notificaciones"}>
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
         <path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-1.7 1.7A1 1 0 0 0 4 19.4h16a1 1 0 0 0 .7-1.7Z" />
       </svg>

@@ -35,7 +35,16 @@ export async function POST(req: NextRequest) {
     p_device: req.cookies.get(COOKIE_DISPOSITIVO)?.value ?? null,
     p_ua: req.headers.get("user-agent") ?? "",
   });
-  if (rpcError) return errorRpc(rpcError);
+  if (rpcError) {
+    // Se guarda quién intentó marcar fuera del radio, cuándo y a qué distancia (sin coordenadas).
+    if (rpcError.message === "OUTSIDE_RADIUS" && !actor.esPrueba) {
+      const distancia = Number(rpcError.details);
+      if (Number.isFinite(distancia)) {
+        await supabaseService().from("outside_attempts").insert({ staff_id: actor.id, distance_m: distancia });
+      }
+    }
+    return errorRpc(rpcError);
+  }
   const fila = Array.isArray(data) ? data[0] : data;
   let distanciaM: number | undefined;
   if (actor.esPrueba) {

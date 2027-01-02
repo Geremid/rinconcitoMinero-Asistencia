@@ -5,7 +5,7 @@ import { Kpis, TablaCambios, TablaLlegadas, TablaResumen, type RespuestaReporte 
 import { fechaClaveLima, fechaHoraLima, sumarDias } from "@/lib/domain/time";
 
 type Vista = "resumen" | "llegadas" | "cambios";
-const NOMBRES: Record<Vista, string> = { resumen: "Días por trabajador", llegadas: "Llegadas", cambios: "Cambios de dispositivo" };
+const NOMBRES: Record<Vista, string> = { llegadas: "Llegadas", resumen: "Días por trabajador", cambios: "Cambios de dispositivo" };
 
 export default function Registros() {
   const hoy = fechaClaveLima(new Date());
@@ -13,7 +13,7 @@ export default function Registros() {
   const [aplicados, setAplicados] = useState(f);
   const [datos, setDatos] = useState<RespuestaReporte | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [vista, setVista] = useState<Vista>("resumen");
+  const [vista, setVista] = useState<Vista>("llegadas");
 
   const qs = new URLSearchParams(Object.entries(aplicados).filter(([, v]) => v) as [string, string][]).toString();
   const cargar = useCallback(() => {

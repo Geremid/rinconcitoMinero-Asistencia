@@ -29,7 +29,7 @@ export function TablaResumen({ r }: { r: Reporte }) {
           {r.resumen.length === 0 && <tr><td colSpan={4} className="vacio">Sin registros en estas fechas.</td></tr>}
           {r.resumen.map((x) => (
             <tr key={x.staffId}>
-              <td>{x.nombre}<div className="etiqueta">{x.usuario}</div></td>
+              <td>{x.nombre}</td>
               <td className="num"><b>{x.dias}</b></td>
               <td className="num">{x.sospechosas > 0 ? <span className="chip pend">{x.sospechosas}</span> : 0}</td>
               <td className="num">{x.cambios}</td>
